@@ -25,11 +25,11 @@ not representative of the U.S. public.
 
 ## Key findings
 
-Offering and encouraging “don't know” substantially reduces incorrect answers.
-A confidence scale finds still less misinformation. Adding background and
-repeating the false claim has little average effect in the tested comparisons.
-Incorrect multiple-choice answers therefore overstate confidently held false
-beliefs in these experiments.
+Offering “don't know,” discouraging guessing and dropping background together
+reduced incorrect answers. Fewer respondents chose the wrong endpoint on a
+confidence scale. That comparison changes both the question and the scoring
+rule. Adding background and repeating the false claim had little average
+effect in the tested comparisons.
 
 ![Incorrect answers by question version](figs/arms.png)
 

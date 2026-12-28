@@ -35,3 +35,17 @@ test_that("every kept item has shares that sum to about 100", {
   expect_equal(nrow(items), 121)
   expect_true(all(abs(items$correct + items$incorrect + items$dk - 1) < 1e-9))
 })
+
+test_that("deficit comparisons use only Increased and distinguish the scale cutoff", {
+  macros <- readLines(file.path(root, "tabs", "macros.tex"))
+  # Literal responses in the assigned columns, including all respondents in n.
+  counts <- c(
+    deficitMedia = 154 / 237, deficitPyrite = 167 / 250,
+    deficitFewer = 129 / 253, deficitDk = 135 / 246,
+    deficitScale = 77 / 267
+  )
+  expected <- sprintf("\\newcommand{\\%s}{%d\\%%}", names(counts), round(100 * counts))
+  expect_setequal(grep("deficit", macros, value = TRUE), c(
+    expected, "\\newcommand{\\deficitAboveMidpoint}{134}"
+  ))
+})
