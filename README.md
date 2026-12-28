@@ -35,7 +35,9 @@ effect in the tested comparisons.
 
 Points show the share answering each item incorrectly, with 95% Wilson intervals.
 For the scale, an incorrect answer means choosing the false endpoint. Don't-know
-and skipped answers count as not incorrect.
+and skipped answers count as not incorrect. The export does not distinguish
+“Not Applicable” from a skipped rating, so `tabs/dk_shares.csv` reports blank
+ratings separately from explicit “don't know” answers.
 
 ## Reproduce
 

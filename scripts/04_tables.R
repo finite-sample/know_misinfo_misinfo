@@ -48,7 +48,7 @@ values <- c(
   meanFewer = pct(mean_share("fewer_substantive")), meanDkOffered = pct(mean_share("dk_offered")),
   meanScale = pct(mean_share("scale_strict")), meanScaleLenient = pct(mean_share("scale_lenient")),
   dkFewer = pct(mean_dk("fewer_substantive")), dkDkOffered = pct(mean_dk("dk_offered")),
-  dkScale = pct(mean_dk("scale")), dkMedia = pct(mean_dk("media"), 1),
+  blankScale = pct(mean(dk$blank[dk$measure == "scale"])), dkMedia = pct(mean_dk("media"), 1),
   pyriteEffect = pts(contrast("media", "pyrite")$estimate),
   pyriteLower = pts(contrast("media", "pyrite")$lower), pyriteUpper = pts(contrast("media", "pyrite")$upper),
   dkEffect = pts(-contrast("media", "fewer_substantive")$estimate),

@@ -2,6 +2,17 @@ root <- "../.."
 read_output <- \(name) readr::read_csv(file.path(root, "tabs", name), show_col_types = FALSE)
 expect_near <- \(actual, expected, tolerance) expect_lte(abs(actual - expected), tolerance)
 
+test_that("blank scale ratings are distinct from explicit don't-know answers", {
+  shares <- read_output("dk_shares.csv")
+  scale <- subset(shares, measure == "scale")
+  mc <- subset(shares, measure != "scale")
+  expect_true(all(is.na(scale$dont_know)))
+  expect_equal(sum(scale$blank * scale$n), 448)
+  expect_equal(scale$blank[scale$question == "deficit"], 82 / 267)
+  expect_equal(sum(mc$dont_know * mc$n), 468 + 401)
+  expect_true(all(mc$blank == 0))
+})
+
 test_that("arm shares match the 2018 draft's Table 2 where the key is unchanged", {
   # Computed by the 2018 code, which keyed these items the same way. The
   # deficit item is re-keyed, and the draft missed media-wording answers to the
