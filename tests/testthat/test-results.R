@@ -2,6 +2,17 @@ root <- "../.."
 read_output <- \(name) readr::read_csv(file.path(root, "tabs", name), show_col_types = FALSE)
 expect_near <- \(actual, expected, tolerance) expect_lte(abs(actual - expected), tolerance)
 
+test_that("blank scale ratings are distinct from explicit don't-know answers", {
+  shares <- read_output("dk_shares.csv")
+  scale <- subset(shares, measure == "scale")
+  mc <- subset(shares, measure != "scale")
+  expect_true(all(is.na(scale$dont_know)))
+  expect_equal(sum(scale$blank * scale$n), 448)
+  expect_equal(scale$blank[scale$question == "deficit"], 82 / 267)
+  expect_equal(sum(mc$dont_know * mc$n), 468 + 401)
+  expect_true(all(mc$blank == 0))
+})
+
 test_that("arm shares match the 2018 draft's Table 2 where the key is unchanged", {
   # Computed by the 2018 code, which keyed these items the same way. The
   # deficit item is re-keyed, and the draft missed media-wording answers to the
@@ -34,4 +45,18 @@ test_that("every kept item has shares that sum to about 100", {
   items <- read_output("corpus_items.csv")
   expect_equal(nrow(items), 121)
   expect_true(all(abs(items$correct + items$incorrect + items$dk - 1) < 1e-9))
+})
+
+test_that("deficit comparisons use only Increased and distinguish the scale cutoff", {
+  macros <- readLines(file.path(root, "tabs", "macros.tex"))
+  # Literal responses in the assigned columns, including all respondents in n.
+  counts <- c(
+    deficitMedia = 154 / 237, deficitPyrite = 167 / 250,
+    deficitFewer = 129 / 253, deficitDk = 135 / 246,
+    deficitScale = 77 / 267
+  )
+  expected <- sprintf("\\newcommand{\\%s}{%d\\%%}", names(counts), round(100 * counts))
+  expect_setequal(grep("deficit", macros, value = TRUE), c(
+    expected, "\\newcommand{\\deficitAboveMidpoint}{134}"
+  ))
 })

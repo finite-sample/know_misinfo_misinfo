@@ -63,11 +63,13 @@ mc_answers <- function(july) {
       dplyr::mutate(d, outcome = classify_mc(response, dplyr::filter(options, question == key$question)))
     }) |>
     dplyr::ungroup() |>
-    dplyr::mutate(incorrect = outcome == "incorrect", dont_know = outcome %in% c("don't know", "no answer"))
+    dplyr::mutate(
+      incorrect = outcome == "incorrect", dont_know = outcome == "don't know", blank = outcome == "no answer"
+    )
 }
 
 # On the scale, misinformation is a rating at the wrong end (strict: 0 or 10;
-# lenient: also 1 or 9). "Not applicable" is the scale's don't know.
+# lenient: also 1 or 9). The export cannot distinguish "Not applicable" from a skipped rating.
 scale_answers <- function(july) {
   statements <- read_strict_csv(project_file("docs", "scale_statements.csv"))
   july |>
@@ -80,7 +82,7 @@ scale_answers <- function(july) {
       toward_truth = dplyr::if_else(truth, rating, 10 - rating),
       strict = dplyr::coalesce(toward_truth == 0, FALSE),
       lenient = dplyr::coalesce(toward_truth <= 1, FALSE),
-      dont_know = is.na(rating)
+      blank = is.na(rating)
     ) |>
     assertr::assert(assertr::within_bounds(0, 10), rating)
 }
@@ -106,11 +108,11 @@ arm_shares <- function(mc, scale) {
 
 dk_shares <- function(mc, scale) {
   dplyr::bind_rows(
-    dplyr::transmute(mc, measure = arm, question, dont_know),
-    dplyr::transmute(scale, measure = "scale", question, dont_know)
+    dplyr::transmute(mc, measure = arm, question, dont_know, blank),
+    dplyr::transmute(scale, measure = "scale", question, dont_know = NA, blank)
   ) |>
     dplyr::group_by(measure, question) |>
-    dplyr::summarise(dont_know = mean(dont_know), n = dplyr::n(), .groups = "drop")
+    dplyr::summarise(dont_know = mean(dont_know), blank = mean(blank), n = dplyr::n(), .groups = "drop")
 }
 
 # Pooled over the nine questions: the difference between two arms is the

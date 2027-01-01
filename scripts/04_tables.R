@@ -16,6 +16,12 @@ mean_share <- \(m) mean(shares$estimate[shares$measure == m])
 mean_dk <- \(m) mean(dk$dont_know[dk$measure == m])
 n_arm <- \(a) sizes$n[sizes$arm == a]
 
+# "Stayed about the same" is also incorrect, but does not imply an increase.
+prepared <- readRDS(prepared_data_file)
+deficit <- dplyr::filter(prepared$mc, question == "deficit")
+increased <- \(a) pct(mean(deficit$response[deficit$arm == a] %in% "Increased"))
+ratings <- dplyr::filter(prepared$scale, question == "deficit")$rating
+
 values <- c(
   nCorpus = sum(exclusions$n), nKept = nrow(items), nDropped = sum(exclusions$n[!exclusions$keep]),
   nWordings = regression$wordings[1], nTopics = dplyr::n_distinct(items$topic),
@@ -42,7 +48,7 @@ values <- c(
   meanFewer = pct(mean_share("fewer_substantive")), meanDkOffered = pct(mean_share("dk_offered")),
   meanScale = pct(mean_share("scale_strict")), meanScaleLenient = pct(mean_share("scale_lenient")),
   dkFewer = pct(mean_dk("fewer_substantive")), dkDkOffered = pct(mean_dk("dk_offered")),
-  dkScale = pct(mean_dk("scale")), dkMedia = pct(mean_dk("media"), 1),
+  blankScale = pct(mean(dk$blank[dk$measure == "scale"])), dkMedia = pct(mean_dk("media"), 1),
   pyriteEffect = pts(contrast("media", "pyrite")$estimate),
   pyriteLower = pts(contrast("media", "pyrite")$lower), pyriteUpper = pts(contrast("media", "pyrite")$upper),
   dkEffect = pts(-contrast("media", "fewer_substantive")$estimate),
@@ -59,9 +65,10 @@ values <- c(
   muslimScale = pct(share("scale_strict", "religion")),
   illegalMedia = pct(share("media", "illegal")), illegalDk = pct(share("dk_offered", "illegal")),
   illegalScale = pct(share("scale_strict", "illegal")),
-  deficitMedia = pct(share("media", "deficit")), deficitPyrite = pct(share("pyrite", "deficit")),
-  deficitDk = pct(share("dk_offered", "deficit")), deficitFewer = pct(share("fewer_substantive", "deficit")),
-  deficitScale = pct(share("scale_strict", "deficit"))
+  deficitMedia = increased("media"), deficitPyrite = increased("pyrite"),
+  deficitDk = increased("dk_offered"), deficitFewer = increased("fewer_substantive"),
+  deficitScale = pct(share("scale_strict", "deficit")),
+  deficitAboveMidpoint = sum(ratings > 5, na.rm = TRUE)
 )
 write_macros(values, file.path(table_dir, "macros.tex"))
 
